@@ -1,69 +1,51 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# React Range Slider — Redux Implementation
 
-## Available Scripts
+A 2020 Create React App implementation of a date-range filter slider wired to Redux. The `master` branch was last updated in 2020 and the project is not actively maintained; dependencies are correspondingly dated (see Maintenance status).
 
-In the project directory, you can run:
+## Purpose
 
-### `npm start`
+The component lets a user select a date range on a slider with an accompanying bar chart, and stores the selected range in Redux so other parts of an application (for example a map filter) can react to it.
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Implemented functionality
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+- `src/RangeFilter/RangeSlider.js` — class component built on `react-compound-slider` (`Slider`, `Rail`, `Handles`, `Tracks`, `Ticks`). It renders a loading state while data loads, a bar chart (`BarChart`) behind the rail, custom handles/tracks/ticks, and formatted date labels using `date-fns` and a `d3-scale` time scale.
+- On mount it calls `fetchMapFilter()`; on slide end it dispatches the selected values through `editMapFilter(values, domain, data)`.
+- `src/RangeFilter/` also contains `BarChart.js`, `Handle.js`, `KeyboardHandle.js`, `Tick.js`, and `Track.js`.
+- `src/redux/` contains the store wiring (`configureStore.js`, `ActionCreators.js`, `ActionTypes.js`, `mapFilter.js`, `dataVuzix.js`).
+- `src/MainComponent.js`, `src/App.js`, and `src/index.js` assemble the demo application. `src/App.test.js` is the Create React App smoke test; there is no broader test suite in this repository.
 
-### `npm test`
+## Component interface (as implemented)
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+`RangeSlider` is connected with `connect(mapStateToProps, mapDispatchToProps)` and expects:
 
-### `npm run build`
+- `DataVuzix` — data object whose `isLoading` flag controls the loading state
+- `MapFilter.mapFilter.mapDateRange` — object with `values`, `domain`, `data`, and `updated`
+- `fetchMapFilter` — action creator called on mount
+- `editMapFilter(values, domain, data)` — action creator called when sliding ends
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+This is an application component, not a published reusable package: it is not published to npm and its props are coupled to this app's Redux state shape.
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+## Stack
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- React 16 and Redux (`react-redux`, `redux-thunk`, `redux-logger`)
+- Create React App (`react-scripts` 3.4.1)
+- `react-compound-slider`, `d3-scale`, `date-fns`, `reactstrap`/Bootstrap
 
-### `npm run eject`
+## Running locally
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+The scripts in `package.json` are the standard Create React App scripts:
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+npm install
+npm start
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+`npm test` runs the CRA test runner and `npm run build` produces a production build. Because the toolchain is from 2020, installation and builds on current Node.js versions are not guaranteed and have not been verified here.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Architectural notes
 
-## Learn More
+Filter state lives in Redux rather than in the slider component: the slider is a controlled view over `mapDateRange`, dispatching edits on slide end. The bar chart and slider share the same time scale so the distribution and the selection stay aligned.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Maintenance status
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
-
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
-# ReactRangeSlider_ReduxImplementation
+Historical project; `master` was last updated in 2020. There are open Dependabot pull requests proposing dependency updates that have not been merged. No production deployment is claimed.
